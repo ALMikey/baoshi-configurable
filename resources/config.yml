@@ -2,132 +2,304 @@
 # 可用效果: DAMAGE_ADD, FIRE_SECONDS, DODGE_PERCENT, DAMAGE_REDUCTION, INFINITE_DURABILITY
 # targets 使用 items.yml 中的分类名，例如 Hand、Helmet、Chestplate、Leggings、Boots。
 command-order:
-  - qinglin
-  - yanlin
-  - luofeng
-  - shuixi
-  - naijiu
-
+- qinglin
+- yanlin
+- luofeng
+- shuixi
+- naijiu
 socket:
-  section-lore: "§c§l§m  §6§l§m  §e§l§m  §a§l§m  §b§l§m  §e§l宝石镶嵌§b§l§m  §a§l§m  §e§l§m  §6§l§m  §c§l§m  "
-  # 每颗宝石各占一行；稳定标记附在属性行末尾，不占额外 Lore 行。
-  line-prefix: ""
-  part-separator: " "
-
+  section-lore: '§c§l§m  §6§l§m  §e§l§m  §a§l§m  §b§l§m  §e§l宝石镶嵌§b§l§m  §a§l§m  §e§l§m  §6§l§m  §c§l§m  '
+  line-prefix: ''
+  part-separator: ''
 fusion:
   count: 5
   adhesive-required-from-level: 4
   adhesive:
     material: SLIME_BALL
     data: 0
-    name: "&a&l宝石黏合剂"
+    name: '&a&l宝石黏合剂'
     lore:
-      - "&7用于合成高等级宝石"
+    - '&7用于合成高等级宝石'
     glow: true
-
 gems:
   qinglin:
     effect: DAMAGE_ADD
-    targets: [Hand]
+    targets:
+    - Hand
     levels:
-      1:
+      '1':
         value: 5
-        socket-lore: ["&3&2&1&b&l一级青鳞石 &7- &a物理伤害+&6%value%"]
-        item: {material: INK_SACK, data: 4, name: "&3&2&1&b&l一级青鳞石", lore: ["&e用途: &a右键宝石后镶嵌到武器", "&e属性: &a物理伤害+&6%value%", "&7同类型宝石只能镶嵌一个"], glow: true}
-      2:
+        socket-lore:
+        - '&3&2&1&b&l一级青鳞石 &7- &a物理伤害+&6%value%'
+        item:
+          material: INK_SACK
+          data: 4
+          name: '&3&2&1&b&l一级青鳞石'
+          lore:
+          - '&e用途: &a右键宝石后镶嵌到武器'
+          - '&e属性: &a物理伤害+&6%value%'
+          - '&7同类型宝石只能镶嵌一个'
+          glow: true
+      '2':
         value: 10
-        socket-lore: ["&3&2&1&b&l二级青鳞石 &7- &a物理伤害+&6%value%"]
-        item: {material: INK_SACK, data: 4, name: "&3&2&1&b&l二级青鳞石", lore: ["&e属性: &a物理伤害+&6%value%"], glow: true}
-      3:
+        socket-lore:
+        - '&3&2&1&b&l二级青鳞石 &7- &a物理伤害+&6%value%'
+        item:
+          material: INK_SACK
+          data: 4
+          name: '&3&2&1&b&l二级青鳞石'
+          lore:
+          - '&e属性: &a物理伤害+&6%value%'
+          glow: true
+      '3':
         value: 20
-        socket-lore: ["&3&2&1&b&l三级青鳞石 &7- &a物理伤害+&6%value%"]
-        item: {material: INK_SACK, data: 4, name: "&3&2&1&b&l三级青鳞石", lore: ["&e属性: &a物理伤害+&6%value%"], glow: true}
-      4:
+        socket-lore:
+        - '&3&2&1&b&l三级青鳞石 &7- &a物理伤害+&6%value%'
+        item:
+          material: INK_SACK
+          data: 4
+          name: '&3&2&1&b&l三级青鳞石'
+          lore:
+          - '&e属性: &a物理伤害+&6%value%'
+          glow: true
+      '4':
         value: 40
-        socket-lore: ["&3&2&1&b&l四级青鳞石 &7- &a物理伤害+&6%value%"]
-        item: {material: INK_SACK, data: 4, name: "&3&2&1&b&l四级青鳞石", lore: ["&e属性: &a物理伤害+&6%value%", "&c合成需要宝石黏合剂"], glow: true}
-      5:
+        socket-lore:
+        - '&3&2&1&b&l四级青鳞石 &7- &a物理伤害+&6%value%'
+        item:
+          material: INK_SACK
+          data: 4
+          name: '&3&2&1&b&l四级青鳞石'
+          lore:
+          - '&e属性: &a物理伤害+&6%value%'
+          - '&c合成需要宝石黏合剂'
+          glow: true
+      '5':
         value: 100
-        socket-lore: ["&3&2&1&b&l五级青鳞石 &7- &a物理伤害+&6%value%"]
-        item: {material: INK_SACK, data: 4, name: "&3&2&1&b&l五级青鳞石", lore: ["&e属性: &a物理伤害+&6%value%", "&c最高等级"], glow: true}
+        socket-lore:
+        - '&3&2&1&b&l五级青鳞石 &7- &a物理伤害+&6%value%'
+        item:
+          material: INK_SACK
+          data: 4
+          name: '&3&2&1&b&l五级青鳞石'
+          lore:
+          - '&e属性: &a物理伤害+&6%value%'
+          - '&c最高等级'
+          glow: true
   yanlin:
     effect: DODGE_PERCENT
-    targets: [Helmet, Chestplate, Leggings, Boots]
+    targets:
+    - Helmet
+    - Chestplate
+    - Leggings
+    - Boots
     levels:
-      1:
+      '1':
         value: 1
-        socket-lore: ["&3&2&1&a&l一级烟灵玉 &7- &a闪避+&6%value%&a%"]
-        item: {material: INK_SACK, data: 5, name: "&3&2&1&a&l一级烟灵玉", lore: ["&e用途: &a右键宝石后镶嵌到护甲", "&e属性: &a闪避+&6%value%&a%"], glow: true}
-      2:
+        socket-lore:
+        - '&3&2&1&a&l一级烟灵玉 &7- &a闪避+&6%value%&a%'
+        item:
+          material: INK_SACK
+          data: 5
+          name: '&3&2&1&a&l一级烟灵玉'
+          lore:
+          - '&e用途: &a右键宝石后镶嵌到护甲'
+          - '&e属性: &a闪避+&6%value%&a%'
+          glow: true
+      '2':
         value: 2
-        socket-lore: ["&3&2&1&a&l二级烟灵玉 &7- &a闪避+&6%value%&a%"]
-        item: {material: INK_SACK, data: 5, name: "&3&2&1&a&l二级烟灵玉", lore: ["&e属性: &a闪避+&6%value%&a%"], glow: true}
-      3:
+        socket-lore:
+        - '&3&2&1&a&l二级烟灵玉 &7- &a闪避+&6%value%&a%'
+        item:
+          material: INK_SACK
+          data: 5
+          name: '&3&2&1&a&l二级烟灵玉'
+          lore:
+          - '&e属性: &a闪避+&6%value%&a%'
+          glow: true
+      '3':
         value: 3
-        socket-lore: ["&3&2&1&a&l三级烟灵玉 &7- &a闪避+&6%value%&a%"]
-        item: {material: INK_SACK, data: 5, name: "&3&2&1&a&l三级烟灵玉", lore: ["&e属性: &a闪避+&6%value%&a%"], glow: true}
-      4:
+        socket-lore:
+        - '&3&2&1&a&l三级烟灵玉 &7- &a闪避+&6%value%&a%'
+        item:
+          material: INK_SACK
+          data: 5
+          name: '&3&2&1&a&l三级烟灵玉'
+          lore:
+          - '&e属性: &a闪避+&6%value%&a%'
+          glow: true
+      '4':
         value: 5
-        socket-lore: ["&3&2&1&a&l四级烟灵玉 &7- &a闪避+&6%value%&a%"]
-        item: {material: INK_SACK, data: 5, name: "&3&2&1&a&l四级烟灵玉", lore: ["&e属性: &a闪避+&6%value%&a%", "&c合成需要宝石黏合剂"], glow: true}
-      5:
+        socket-lore:
+        - '&3&2&1&a&l四级烟灵玉 &7- &a闪避+&6%value%&a%'
+        item:
+          material: INK_SACK
+          data: 5
+          name: '&3&2&1&a&l四级烟灵玉'
+          lore:
+          - '&e属性: &a闪避+&6%value%&a%'
+          - '&c合成需要宝石黏合剂'
+          glow: true
+      '5':
         value: 10
-        socket-lore: ["&3&2&1&a&l五级烟灵玉 &7- &a闪避+&6%value%&a%"]
-        item: {material: INK_SACK, data: 5, name: "&3&2&1&a&l五级烟灵玉", lore: ["&e属性: &a闪避+&6%value%&a%", "&c最高等级"], glow: true}
+        socket-lore:
+        - '&3&2&1&a&l五级烟灵玉 &7- &a闪避+&6%value%&a%'
+        item:
+          material: INK_SACK
+          data: 5
+          name: '&3&2&1&a&l五级烟灵玉'
+          lore:
+          - '&e属性: &a闪避+&6%value%&a%'
+          - '&c最高等级'
+          glow: true
   luofeng:
     effect: FIRE_SECONDS
-    targets: [Hand]
+    targets:
+    - Hand
     levels:
-      1:
+      '1':
         value: 2
-        socket-lore: ["&3&2&1&e&l一级落凤石 &7- &a点燃附加+&6%value%&a秒"]
-        item: {material: INK_SACK, data: 6, name: "&3&2&1&e&l一级落凤石", lore: ["&e用途: &a右键宝石后镶嵌到武器", "&e属性: &a点燃附加+&6%value%&a秒"], glow: true}
-      2:
+        socket-lore:
+        - '&3&2&1&e&l一级落凤石 &7- &a点燃附加+&6%value%&a秒'
+        item:
+          material: INK_SACK
+          data: 6
+          name: '&3&2&1&e&l一级落凤石'
+          lore:
+          - '&e用途: &a右键宝石后镶嵌到武器'
+          - '&e属性: &a点燃附加+&6%value%&a秒'
+          glow: true
+      '2':
         value: 5
-        socket-lore: ["&3&2&1&e&l二级落凤石 &7- &a点燃附加+&6%value%&a秒"]
-        item: {material: INK_SACK, data: 6, name: "&3&2&1&e&l二级落凤石", lore: ["&e属性: &a点燃附加+&6%value%&a秒"], glow: true}
-      3:
+        socket-lore:
+        - '&3&2&1&e&l二级落凤石 &7- &a点燃附加+&6%value%&a秒'
+        item:
+          material: INK_SACK
+          data: 6
+          name: '&3&2&1&e&l二级落凤石'
+          lore:
+          - '&e属性: &a点燃附加+&6%value%&a秒'
+          glow: true
+      '3':
         value: 15
-        socket-lore: ["&3&2&1&e&l三级落凤石 &7- &a点燃附加+&6%value%&a秒"]
-        item: {material: INK_SACK, data: 6, name: "&3&2&1&e&l三级落凤石", lore: ["&e属性: &a点燃附加+&6%value%&a秒"], glow: true}
-      4:
+        socket-lore:
+        - '&3&2&1&e&l三级落凤石 &7- &a点燃附加+&6%value%&a秒'
+        item:
+          material: INK_SACK
+          data: 6
+          name: '&3&2&1&e&l三级落凤石'
+          lore:
+          - '&e属性: &a点燃附加+&6%value%&a秒'
+          glow: true
+      '4':
         value: 30
-        socket-lore: ["&3&2&1&e&l四级落凤石 &7- &a点燃附加+&6%value%&a秒"]
-        item: {material: INK_SACK, data: 6, name: "&3&2&1&e&l四级落凤石", lore: ["&e属性: &a点燃附加+&6%value%&a秒", "&c合成需要宝石黏合剂"], glow: true}
-      5:
+        socket-lore:
+        - '&3&2&1&e&l四级落凤石 &7- &a点燃附加+&6%value%&a秒'
+        item:
+          material: INK_SACK
+          data: 6
+          name: '&3&2&1&e&l四级落凤石'
+          lore:
+          - '&e属性: &a点燃附加+&6%value%&a秒'
+          - '&c合成需要宝石黏合剂'
+          glow: true
+      '5':
         value: 180
-        socket-lore: ["&3&2&1&e&l五级落凤石 &7- &a点燃附加+&6%value%&a秒"]
-        item: {material: INK_SACK, data: 6, name: "&3&2&1&e&l五级落凤石", lore: ["&e属性: &a点燃附加+&6%value%&a秒", "&c最高等级"], glow: true}
+        socket-lore:
+        - '&3&2&1&e&l五级落凤石 &7- &a点燃附加+&6%value%&a秒'
+        item:
+          material: INK_SACK
+          data: 6
+          name: '&3&2&1&e&l五级落凤石'
+          lore:
+          - '&e属性: &a点燃附加+&6%value%&a秒'
+          - '&c最高等级'
+          glow: true
   shuixi:
     effect: DAMAGE_REDUCTION
-    targets: [Helmet, Chestplate, Leggings, Boots]
+    targets:
+    - Helmet
+    - Chestplate
+    - Leggings
+    - Boots
     levels:
-      1:
+      '1':
         value: 2
-        socket-lore: ["&3&2&1&3&l一级水夕石 &7- &a受到伤害减免+&6%value%"]
-        item: {material: INK_SACK, data: 12, name: "&3&2&1&3&l一级水夕石", lore: ["&e用途: &a右键宝石后镶嵌到护甲", "&e属性: &a受到伤害减免+&6%value%"], glow: true}
-      2:
+        socket-lore:
+        - '&3&2&1&3&l一级水夕石 &7- &a受到伤害减免+&6%value%'
+        item:
+          material: INK_SACK
+          data: 12
+          name: '&3&2&1&3&l一级水夕石'
+          lore:
+          - '&e用途: &a右键宝石后镶嵌到护甲'
+          - '&e属性: &a受到伤害减免+&6%value%'
+          glow: true
+      '2':
         value: 4
-        socket-lore: ["&3&2&1&3&l二级水夕石 &7- &a受到伤害减免+&6%value%"]
-        item: {material: INK_SACK, data: 12, name: "&3&2&1&3&l二级水夕石", lore: ["&e属性: &a受到伤害减免+&6%value%"], glow: true}
-      3:
+        socket-lore:
+        - '&3&2&1&3&l二级水夕石 &7- &a受到伤害减免+&6%value%'
+        item:
+          material: INK_SACK
+          data: 12
+          name: '&3&2&1&3&l二级水夕石'
+          lore:
+          - '&e属性: &a受到伤害减免+&6%value%'
+          glow: true
+      '3':
         value: 8
-        socket-lore: ["&3&2&1&3&l三级水夕石 &7- &a受到伤害减免+&6%value%"]
-        item: {material: INK_SACK, data: 12, name: "&3&2&1&3&l三级水夕石", lore: ["&e属性: &a受到伤害减免+&6%value%"], glow: true}
-      4:
+        socket-lore:
+        - '&3&2&1&3&l三级水夕石 &7- &a受到伤害减免+&6%value%'
+        item:
+          material: INK_SACK
+          data: 12
+          name: '&3&2&1&3&l三级水夕石'
+          lore:
+          - '&e属性: &a受到伤害减免+&6%value%'
+          glow: true
+      '4':
         value: 12
-        socket-lore: ["&3&2&1&3&l四级水夕石 &7- &a受到伤害减免+&6%value%"]
-        item: {material: INK_SACK, data: 12, name: "&3&2&1&3&l四级水夕石", lore: ["&e属性: &a受到伤害减免+&6%value%", "&c合成需要宝石黏合剂"], glow: true}
-      5:
+        socket-lore:
+        - '&3&2&1&3&l四级水夕石 &7- &a受到伤害减免+&6%value%'
+        item:
+          material: INK_SACK
+          data: 12
+          name: '&3&2&1&3&l四级水夕石'
+          lore:
+          - '&e属性: &a受到伤害减免+&6%value%'
+          - '&c合成需要宝石黏合剂'
+          glow: true
+      '5':
         value: 25
-        socket-lore: ["&3&2&1&3&l五级水夕石 &7- &a受到伤害减免+&6%value%"]
-        item: {material: INK_SACK, data: 12, name: "&3&2&1&3&l五级水夕石", lore: ["&e属性: &a受到伤害减免+&6%value%", "&c最高等级"], glow: true}
+        socket-lore:
+        - '&3&2&1&3&l五级水夕石 &7- &a受到伤害减免+&6%value%'
+        item:
+          material: INK_SACK
+          data: 12
+          name: '&3&2&1&3&l五级水夕石'
+          lore:
+          - '&e属性: &a受到伤害减免+&6%value%'
+          - '&c最高等级'
+          glow: true
   naijiu:
-    # 单级效果。镶嵌时会锁定装备当前耐久，之后不会继续损耗。
     effect: INFINITE_DURABILITY
-    targets: [Hand, Helmet, Chestplate, Leggings, Boots]
+    targets:
+    - Hand
+    - Helmet
+    - Chestplate
+    - Leggings
+    - Boots
     levels:
-      1:
+      '1':
         value: 0
-        socket-lore: ["&b&l耐久精魄 &7- &a无限耐久"]
-        item: {material: NETHER_STAR, data: 0, name: "&b&l耐久精魄", lore: ["&e用途: &a右键宝石后镶嵌到任意装备", "&e属性: &a装备耐久变为无限", "&c最高等级"], glow: true}
+        socket-lore:
+        - '&C&L耐久精魄 - &4无限耐久精魄'
+        item:
+          material: NETHER_STAR
+          data: 0
+          name: '&C&L耐久精魄'
+          lore:
+          - '&e用途: &a右键宝石后镶嵌到任意装备'
+          - '&e属性: &a装备耐久变为无限'
+          - '&c最高等级'
+          glow: true

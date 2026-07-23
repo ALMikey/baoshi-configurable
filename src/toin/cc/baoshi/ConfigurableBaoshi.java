@@ -1,8 +1,6 @@
 package toin.cc.baoshi;
 
 import java.io.File;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -15,7 +13,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.nio.charset.Charset;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -47,6 +44,9 @@ import org.bukkit.projectiles.ProjectileSource;
 public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
     private static final String MARKER_PREFIX = "\u00a70[baoshi:";
     private static final Pattern MARKER = Pattern.compile("\u00a70\\[baoshi:([A-Za-z0-9_-]+):(\\d+):([A-Z_]+):([0-9]+(?:\\.[0-9]+)?)\\]");
+    private static final String INVISIBLE_MARKER_PREFIX = "\u00a7k\u00a7l\u00a7m\u00a7n\u00a7o";
+    private static final String INVISIBLE_MARKER_SUFFIX = "\u00a7r";
+    private static final Pattern INVISIBLE_MARKER = Pattern.compile("\u00a7k\u00a7l\u00a7m\u00a7n\u00a7o((?:\u00a7[0-9a-f])+)\u00a7r");
     private static final Map<String, LegacyGem> LEGACY_GEMS = legacyGems();
 
     private final Map<String, PendingSocket> pendingSockets = new HashMap<String, PendingSocket>();
@@ -70,53 +70,21 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
             }
         }, 1L, 1L);
         getLogger().info("Loaded " + settings.gems.size() + " configurable gem families.");
-    }
-
-    /** Adds the new default gem without replacing an administrator's existing settings. */
-    private void addDefaultDurabilityGem() {
-        reloadConfig();
-        if (getConfig().isConfigurationSection("gems.naijiu")) {
-            return;
-        }
-        InputStream resource = getResource("config.yml");
-        if (resource == null) {
-            return;
-        }
-        ConfigurationSection defaults = YamlConfiguration.loadConfiguration(
-                new InputStreamReader(resource, Charset.forName("UTF-8")));
-        ConfigurationSection defaultGem = defaults.getConfigurationSection("gems.naijiu");
-        if (defaultGem == null) {
-            return;
-        }
-        copySection(defaultGem, getConfig().createSection("gems.naijiu"));
-        List<String> order = new ArrayList<String>(getConfig().getStringList("command-order"));
-        if (!order.contains("naijiu")) {
-            order.add("naijiu");
-            getConfig().set("command-order", order);
-        }
-        saveConfig();
-        getLogger().info("Added default gem family: naijiu.");
-    }
-
-    private static void copySection(ConfigurationSection source, ConfigurationSection destination) {
-        for (String key : source.getKeys(false)) {
-            Object value = source.get(key);
-            if (value instanceof ConfigurationSection) {
-                copySection((ConfigurationSection) value, destination.createSection(key));
-            } else {
-                destination.set(key, value);
-            }
-        }
+        getLogger().info("Configuration directory: " + getDataFolder().getAbsolutePath());
     }
 
     private boolean reloadSettings() {
         try {
-            reloadConfig();
-            addDefaultDurabilityGem();
-            reloadConfig();
+            File configFile = new File(getDataFolder(), "config.yml");
             File itemsFile = new File(getDataFolder(), "items.yml");
-            Settings loaded = Settings.load(getConfig(), YamlConfiguration.loadConfiguration(itemsFile));
+            if (!configFile.isFile() || !itemsFile.isFile()) {
+                throw new IllegalArgumentException("config.yml or items.yml is missing");
+            }
+            Settings loaded = Settings.load(YamlConfiguration.loadConfiguration(configFile),
+                    YamlConfiguration.loadConfiguration(itemsFile));
             settings = loaded;
+            pendingSockets.clear();
+            getLogger().info("Reloaded configuration from " + configFile.getAbsolutePath());
             return true;
         } catch (Exception ex) {
             getLogger().severe("Invalid config.yml: " + ex.getMessage());
@@ -139,6 +107,41 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
             } else {
                 sender.sendMessage("\u00a7c[宝石] 配置无效，已保留上一份有效配置。请查看控制台。");
             }
+            return true;
+        }
+        if (args.length >= 2 && ("adhesive".equalsIgnoreCase(args[0]) || "黏合剂".equals(args[0]))) {
+            Player target = Bukkit.getPlayer(args[1]);
+            if (target == null) {
+                sender.sendMessage("\u00a7c玩家不在线。 ");
+                return true;
+            }
+            int amount = 1;
+            if (args.length >= 3) {
+                try {
+                    amount = Integer.parseInt(args[2]);
+                } catch (NumberFormatException ex) {
+                    sender.sendMessage("\u00a7c数量必须是正整数。 ");
+                    return true;
+                }
+            }
+            if (amount < 1 || amount > 64) {
+                sender.sendMessage("\u00a7c数量必须在 1 到 64 之间。 ");
+                return true;
+            }
+            ItemStack adhesive = settings.fusion.adhesive.create(Collections.<String, String>emptyMap());
+            adhesive.setAmount(amount);
+            target.getInventory().addItem(adhesive);
+            sender.sendMessage("\u00a7a已给予 " + target.getName() + " 宝石黏合剂 x" + amount + "。 ");
+            return true;
+        }
+        if (args.length == 2 && "refresh".equalsIgnoreCase(args[0])) {
+            Player target = Bukkit.getPlayer(args[1]);
+            if (target == null) {
+                sender.sendMessage("\u00a7c玩家不在线。 ");
+                return true;
+            }
+            int refreshed = refreshSocketLore(target);
+            sender.sendMessage("\u00a7a已重排 " + target.getName() + " 的 " + refreshed + " 件宝石装备。 ");
             return true;
         }
         if (args.length == 3) {
@@ -171,6 +174,8 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
             return true;
         }
         sender.sendMessage("\u00a7e用法: /baoshi <类型> <等级> <玩家>");
+        sender.sendMessage("\u00a7e黏合剂: /baoshi adhesive <玩家> [数量]");
+        sender.sendMessage("\u00a7e重排宝石描述: /baoshi refresh <玩家>");
         sender.sendMessage("\u00a7e重载: /baoshi reload");
         return true;
     }
@@ -289,15 +294,29 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
         for (String line : lore) {
             Matcher matcher = MARKER.matcher(line);
             while (matcher.find()) {
-                try {
-                    entries.put(matcher.group(1), new SocketEntry(matcher.group(1), Integer.parseInt(matcher.group(2)),
-                            Effect.valueOf(matcher.group(3)), Double.parseDouble(matcher.group(4))));
-                } catch (IllegalArgumentException ex) {
-                    getLogger().warning("Ignoring invalid gem marker on an item: " + line);
+                addSocketEntry(entries, matcher.group(1), matcher.group(2), matcher.group(3), matcher.group(4), line);
+            }
+            Matcher invisible = INVISIBLE_MARKER.matcher(line);
+            while (invisible.find()) {
+                String[] parts = decodeInvisibleMarker(invisible.group(1)).split(":", 4);
+                if (parts.length == 4) {
+                    addSocketEntry(entries, parts[0], parts[1], parts[2], parts[3], line);
+                } else {
+                    getLogger().warning("Ignoring invalid invisible gem marker on an item: " + line);
                 }
             }
         }
         return entries;
+    }
+
+    private void addSocketEntry(Map<String, SocketEntry> entries, String key, String level, String effect,
+            String value, String source) {
+        try {
+            entries.put(key, new SocketEntry(key, Integer.parseInt(level),
+                    Effect.valueOf(effect), Double.parseDouble(value)));
+        } catch (IllegalArgumentException ex) {
+            getLogger().warning("Ignoring invalid gem marker on an item: " + source);
+        }
     }
 
     private void migrateLegacyEntries(List<String> lore, Map<String, SocketEntry> entries) {
@@ -372,7 +391,8 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
                 for (int remove = removeTo; remove >= index; remove--) lore.remove(remove);
                 continue;
             }
-            if (line.startsWith(MARKER_PREFIX) || MARKER.matcher(line).find()) lore.remove(index);
+            if (line.startsWith(MARKER_PREFIX) || MARKER.matcher(line).find()
+                    || INVISIBLE_MARKER.matcher(line).find()) lore.remove(index);
             else index++;
         }
     }
@@ -383,8 +403,12 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
                 continue;
             }
             lore.remove(index);
-            while (index < lore.size() && lore.get(index).contains(MARKER_PREFIX)) lore.remove(index);
+            while (index < lore.size() && hasSocketMarker(lore.get(index))) lore.remove(index);
         }
+    }
+
+    private static boolean hasSocketMarker(String line) {
+        return line.contains(MARKER_PREFIX) || INVISIBLE_MARKER.matcher(line).find();
     }
 
     private static int afterRefiningLore(List<String> lore) {
@@ -552,6 +576,21 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
                     getLogger().warning("Ignoring invalid gem marker on an item: " + line);
                 }
             }
+            Matcher invisible = INVISIBLE_MARKER.matcher(line);
+            while (invisible.find()) {
+                String[] parts = decodeInvisibleMarker(invisible.group(1)).split(":", 4);
+                if (parts.length != 4) {
+                    getLogger().warning("Ignoring invalid invisible gem marker on an item: " + line);
+                    continue;
+                }
+                try {
+                    Effect effect = Effect.valueOf(parts[2]);
+                    found.add(new AppliedEffect(effect, Double.parseDouble(parts[3])));
+                    markedEffects.add(effect);
+                } catch (IllegalArgumentException ex) {
+                    getLogger().warning("Ignoring invalid invisible gem marker on an item: " + line);
+                }
+            }
         }
         for (LegacyGem legacy : LEGACY_GEMS.values()) {
             if (markedEffects.contains(legacy.effect)) {
@@ -563,6 +602,43 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
             }
         }
         return found;
+    }
+
+    private int refreshSocketLore(Player player) {
+        int refreshed = 0;
+        PlayerInventory inventory = player.getInventory();
+        for (ItemStack item : inventory.getContents()) {
+            if (refreshSocketLore(item)) refreshed++;
+        }
+        for (ItemStack item : inventory.getArmorContents()) {
+            if (refreshSocketLore(item)) refreshed++;
+        }
+        return refreshed;
+    }
+
+    private boolean refreshSocketLore(ItemStack item) {
+        if (item == null || item.getType() == Material.AIR || !item.hasItemMeta()) {
+            return false;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (!meta.hasLore()) {
+            return false;
+        }
+        List<String> lore = new ArrayList<String>(meta.getLore());
+        Map<String, SocketEntry> entries = readSocketEntries(lore);
+        migrateLegacyEntries(lore, entries);
+        if (entries.isEmpty()) {
+            return false;
+        }
+        removeAllSocketBlocks(lore);
+        removeCompactSocketLine(lore, settings.socketSection);
+        removeAllLegacyLines(lore);
+        int insertion = afterRefiningLore(lore);
+        lore.add(insertion, settings.socketSection);
+        lore.addAll(insertion + 1, socketLoreLines(entries.values()));
+        meta.setLore(lore);
+        item.setItemMeta(meta);
+        return true;
     }
 
     private int countGems(Player player, GemDefinition gem, int level) {
@@ -679,8 +755,28 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
             this.value = value;
         }
         String marker() {
-            return MARKER_PREFIX + key + ":" + level + ":" + effect.name() + ":" + value + "]";
+            String payload = key + ":" + level + ":" + effect.name() + ":" + value;
+            StringBuilder marker = new StringBuilder(INVISIBLE_MARKER_PREFIX);
+            for (int index = 0; index < payload.length(); index++) {
+                int value = payload.charAt(index);
+                marker.append('\u00a7').append(Character.forDigit((value >>> 4) & 0xF, 16));
+                marker.append('\u00a7').append(Character.forDigit(value & 0xF, 16));
+            }
+            return marker.append(INVISIBLE_MARKER_SUFFIX).toString();
         }
+    }
+
+    private static String decodeInvisibleMarker(String encoded) {
+        StringBuilder decoded = new StringBuilder();
+        for (int index = 0; index + 3 < encoded.length(); index += 4) {
+            int high = Character.digit(encoded.charAt(index + 1), 16);
+            int low = Character.digit(encoded.charAt(index + 3), 16);
+            if (high < 0 || low < 0) {
+                return "";
+            }
+            decoded.append((char) ((high << 4) | low));
+        }
+        return decoded.toString();
     }
 
     private static final class LegacyGem {
