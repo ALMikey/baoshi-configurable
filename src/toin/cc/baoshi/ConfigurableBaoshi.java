@@ -1,6 +1,10 @@
 package toin.cc.baoshi;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -80,6 +84,7 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
             if (!configFile.isFile() || !itemsFile.isFile()) {
                 throw new IllegalArgumentException("config.yml or items.yml is missing");
             }
+            installCriticalGemDefaults(configFile);
             Settings loaded = Settings.load(YamlConfiguration.loadConfiguration(configFile),
                     YamlConfiguration.loadConfiguration(itemsFile));
             settings = loaded;
@@ -89,6 +94,55 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
         } catch (Exception ex) {
             getLogger().severe("Invalid config.yml: " + ex.getMessage());
             return false;
+        }
+    }
+
+    /**
+     * Adds the critical gem to an existing server config without replacing any
+     * settings maintained by the server owner.
+     */
+    private void installCriticalGemDefaults(File configFile) throws IOException {
+        YamlConfiguration live = YamlConfiguration.loadConfiguration(configFile);
+        boolean changed = false;
+
+        if (!live.isConfigurationSection("gems.baoji")) {
+            InputStream stream = getResource("config.yml");
+            if (stream == null) {
+                throw new IOException("embedded config.yml is missing");
+            }
+            Reader reader = new InputStreamReader(stream, "UTF-8");
+            YamlConfiguration defaults;
+            try {
+                defaults = YamlConfiguration.loadConfiguration(reader);
+            } finally {
+                reader.close();
+            }
+            ConfigurationSection criticalGem = defaults.getConfigurationSection("gems.baoji");
+            if (criticalGem == null) {
+                throw new IOException("embedded critical gem configuration is missing");
+            }
+            copySectionValues(criticalGem, live, "gems.baoji");
+            changed = true;
+        }
+
+        List<String> commandOrder = new ArrayList<String>(live.getStringList("command-order"));
+        if (!commandOrder.contains("baoji")) {
+            commandOrder.add("baoji");
+            live.set("command-order", commandOrder);
+            changed = true;
+        }
+
+        if (changed) {
+            live.save(configFile);
+            getLogger().info("Installed the default critical gem configuration (baoji).");
+        }
+    }
+
+    private static void copySectionValues(ConfigurationSection source, FileConfiguration target, String targetPath) {
+        for (String relativePath : source.getKeys(true)) {
+            if (!source.isConfigurationSection(relativePath)) {
+                target.set(targetPath + "." + relativePath, source.get(relativePath));
+            }
         }
     }
 
@@ -728,7 +782,7 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
     }
 
     private enum Effect {
-        DAMAGE_ADD, FIRE_SECONDS, DODGE_PERCENT, DAMAGE_REDUCTION, INFINITE_DURABILITY
+        DAMAGE_ADD, FIRE_SECONDS, DODGE_PERCENT, DAMAGE_REDUCTION, INFINITE_DURABILITY, LORE_ONLY
     }
 
     private static final class PendingSocket {
@@ -961,7 +1015,8 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
                 if (level < 1 || levels.containsKey(Integer.valueOf(level))) throw new IllegalArgumentException("invalid level " + levelKey);
                 ConfigurationSection value = levelSection.getConfigurationSection(levelKey);
                 double amount = value.getDouble("value", -1.0D);
-                if (amount < 0.0D || (effect == Effect.DODGE_PERCENT && amount > 100.0D)) {
+                if (amount < 0.0D
+                        || ((effect == Effect.DODGE_PERCENT || effect == Effect.LORE_ONLY) && amount > 100.0D)) {
                     throw new IllegalArgumentException("invalid value for " + key + " level " + level);
                 }
                 List<String> socketLore = value.getStringList("socket-lore");
