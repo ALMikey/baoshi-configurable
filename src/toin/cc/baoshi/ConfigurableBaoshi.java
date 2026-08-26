@@ -84,7 +84,7 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
             if (!configFile.isFile() || !itemsFile.isFile()) {
                 throw new IllegalArgumentException("config.yml or items.yml is missing");
             }
-            installCriticalGemDefaults(configFile);
+            installBundledGemDefaults(configFile);
             Settings loaded = Settings.load(YamlConfiguration.loadConfiguration(configFile),
                     YamlConfiguration.loadConfiguration(itemsFile));
             settings = loaded;
@@ -97,45 +97,49 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
         }
     }
 
-    /**
-     * Adds the critical gem to an existing server config without replacing any
-     * settings maintained by the server owner.
-     */
-    private void installCriticalGemDefaults(File configFile) throws IOException {
+    /** Adds newly bundled gems without replacing server-owner settings. */
+    private void installBundledGemDefaults(File configFile) throws IOException {
         YamlConfiguration live = YamlConfiguration.loadConfiguration(configFile);
-        boolean changed = false;
-
-        if (!live.isConfigurationSection("gems.baoji")) {
-            InputStream stream = getResource("config.yml");
-            if (stream == null) {
-                throw new IOException("embedded config.yml is missing");
-            }
-            Reader reader = new InputStreamReader(stream, "UTF-8");
-            YamlConfiguration defaults;
-            try {
-                defaults = YamlConfiguration.loadConfiguration(reader);
-            } finally {
-                reader.close();
-            }
-            ConfigurationSection criticalGem = defaults.getConfigurationSection("gems.baoji");
-            if (criticalGem == null) {
-                throw new IOException("embedded critical gem configuration is missing");
-            }
-            copySectionValues(criticalGem, live, "gems.baoji");
-            changed = true;
+        InputStream stream = getResource("config.yml");
+        if (stream == null) {
+            throw new IOException("embedded config.yml is missing");
+        }
+        Reader reader = new InputStreamReader(stream, "UTF-8");
+        YamlConfiguration defaults;
+        try {
+            defaults = YamlConfiguration.loadConfiguration(reader);
+        } finally {
+            reader.close();
         }
 
-        List<String> commandOrder = new ArrayList<String>(live.getStringList("command-order"));
-        if (!commandOrder.contains("baoji")) {
-            commandOrder.add("baoji");
-            live.set("command-order", commandOrder);
-            changed = true;
-        }
-
-        if (changed) {
+        if (mergeBundledGemDefaults(live, defaults)) {
             live.save(configFile);
-            getLogger().info("Installed the default critical gem configuration (baoji).");
+            getLogger().info("Installed missing bundled gem configuration.");
         }
+    }
+
+    private static boolean mergeBundledGemDefaults(FileConfiguration live, FileConfiguration defaults) {
+        boolean changed = false;
+        List<String> commandOrder = new ArrayList<String>(live.getStringList("command-order"));
+        boolean hasExplicitCommandOrder = !commandOrder.isEmpty();
+        for (String gemKey : Arrays.asList("baoji", "jingji")) {
+            if (!live.isConfigurationSection("gems." + gemKey)) {
+                ConfigurationSection bundledGem = defaults.getConfigurationSection("gems." + gemKey);
+                if (bundledGem == null) {
+                    throw new IllegalArgumentException("embedded gem configuration is missing: " + gemKey);
+                }
+                copySectionValues(bundledGem, live, "gems." + gemKey);
+                changed = true;
+            }
+            if (hasExplicitCommandOrder && !commandOrder.contains(gemKey)) {
+                commandOrder.add(gemKey);
+                changed = true;
+            }
+        }
+        if (hasExplicitCommandOrder) {
+            live.set("command-order", commandOrder);
+        }
+        return changed;
     }
 
     private static void copySectionValues(ConfigurationSection source, FileConfiguration target, String targetPath) {
@@ -340,7 +344,15 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
         lore.addAll(insertion + 1, socketLoreLines(entries.values()));
         meta.setLore(lore);
         item.setItemMeta(meta);
+        if (gem.effect == Effect.THORNS) {
+            int thornsLevel = retainedThornsLevel(item.getEnchantmentLevel(Enchantment.THORNS), gemLevel.value);
+            item.addUnsafeEnchantment(Enchantment.THORNS, thornsLevel);
+        }
         return item;
+    }
+
+    private static int retainedThornsLevel(int existingLevel, double gemValue) {
+        return Math.max(existingLevel, (int) Math.round(gemValue));
     }
 
     private Map<String, SocketEntry> readSocketEntries(List<String> lore) {
@@ -782,7 +794,7 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
     }
 
     private enum Effect {
-        DAMAGE_ADD, FIRE_SECONDS, DODGE_PERCENT, DAMAGE_REDUCTION, INFINITE_DURABILITY, LORE_ONLY
+        DAMAGE_ADD, FIRE_SECONDS, DODGE_PERCENT, DAMAGE_REDUCTION, INFINITE_DURABILITY, LORE_ONLY, THORNS
     }
 
     private static final class PendingSocket {
@@ -1015,8 +1027,11 @@ public final class ConfigurableBaoshi extends JavaPlugin implements Listener {
                 if (level < 1 || levels.containsKey(Integer.valueOf(level))) throw new IllegalArgumentException("invalid level " + levelKey);
                 ConfigurationSection value = levelSection.getConfigurationSection(levelKey);
                 double amount = value.getDouble("value", -1.0D);
-                if (amount < 0.0D
-                        || ((effect == Effect.DODGE_PERCENT || effect == Effect.LORE_ONLY) && amount > 100.0D)) {
+                boolean invalidPercentage = (effect == Effect.DODGE_PERCENT || effect == Effect.LORE_ONLY)
+                        && amount > 100.0D;
+                boolean invalidThorns = effect == Effect.THORNS
+                        && (amount < 1.0D || amount > 5.0D || amount != Math.rint(amount));
+                if (amount < 0.0D || invalidPercentage || invalidThorns) {
                     throw new IllegalArgumentException("invalid value for " + key + " level " + level);
                 }
                 List<String> socketLore = value.getStringList("socket-lore");

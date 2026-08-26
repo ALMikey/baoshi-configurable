@@ -1,5 +1,5 @@
 # 宝石配置。修改后执行 /baoshi reload；旧版已经镶嵌的 Lore 将永久按旧规则生效。
-# 可用效果: DAMAGE_ADD, FIRE_SECONDS, DODGE_PERCENT, DAMAGE_REDUCTION, INFINITE_DURABILITY, LORE_ONLY
+# 可用效果: DAMAGE_ADD, FIRE_SECONDS, DODGE_PERCENT, DAMAGE_REDUCTION, INFINITE_DURABILITY, LORE_ONLY, THORNS
 # LORE_ONLY 只把属性写入装备 Lore，实际效果由其他属性插件读取并执行。
 # targets 使用 items.yml 中的分类名，例如 Hand、Helmet、Chestplate、Leggings、Boots。
 command-order:
@@ -9,6 +9,7 @@ command-order:
 - shuixi
 - naijiu
 - baoji
+- jingji
 socket:
   section-lore: '§c§l§m  §6§l§m  §e§l§m  §a§l§m  §b§l§m  §e§l宝石镶嵌§b§l§m  §a§l§m  §e§l§m  §6§l§m  §c§l§m  '
   line-prefix: ''
@@ -321,7 +322,6 @@ gems:
           lore:
           - '&e用途: &a右键宝石后镶嵌到武器'
           - '&e属性: &a暴击概率: &6%value%%'
-          - '&7实际暴击效果由 NewCustomCuiLianPro 提供'
           - '&7同类型宝石只能镶嵌一个'
           glow: true
       '2':
@@ -334,7 +334,6 @@ gems:
           name: '&3&2&1&c&l二级暴击宝石'
           lore:
           - '&e属性: &a暴击概率: &6%value%%'
-          - '&7实际暴击效果由 NewCustomCuiLianPro 提供'
           glow: true
       '3':
         value: 10
@@ -346,7 +345,6 @@ gems:
           name: '&3&2&1&c&l三级暴击宝石'
           lore:
           - '&e属性: &a暴击概率: &6%value%%'
-          - '&7实际暴击效果由 NewCustomCuiLianPro 提供'
           glow: true
       '4':
         value: 15
@@ -358,7 +356,6 @@ gems:
           name: '&3&2&1&c&l四级暴击宝石'
           lore:
           - '&e属性: &a暴击概率: &6%value%%'
-          - '&7实际暴击效果由 NewCustomCuiLianPro 提供'
           - '&c合成需要宝石黏合剂'
           glow: true
       '5':
@@ -371,6 +368,72 @@ gems:
           name: '&3&2&1&c&l五级暴击宝石'
           lore:
           - '&e属性: &a暴击概率: &6%value%%'
-          - '&7实际暴击效果由 NewCustomCuiLianPro 提供'
+          - '&c最高等级'
+          glow: true
+  jingji:
+    effect: THORNS
+    targets:
+    - Helmet
+    - Chestplate
+    - Leggings
+    - Boots
+    levels:
+      '1':
+        value: 1
+        socket-lore:
+        - '&3&2&1&2&l一级荆棘宝石 &7- &a原版荆棘 &6I'
+        item:
+          material: INK_SACK
+          data: 2
+          name: '&3&2&1&2&l一级荆棘宝石'
+          lore:
+          - '&e用途: &a右键宝石后镶嵌到护甲'
+          - '&e属性: &a原版荆棘 &6I'
+          - '&7同类型宝石只能镶嵌一个'
+          glow: true
+      '2':
+        value: 2
+        socket-lore:
+        - '&3&2&1&2&l二级荆棘宝石 &7- &a原版荆棘 &6II'
+        item:
+          material: INK_SACK
+          data: 2
+          name: '&3&2&1&2&l二级荆棘宝石'
+          lore:
+          - '&e属性: &a原版荆棘 &6II'
+          glow: true
+      '3':
+        value: 3
+        socket-lore:
+        - '&3&2&1&2&l三级荆棘宝石 &7- &a原版荆棘 &6III'
+        item:
+          material: INK_SACK
+          data: 2
+          name: '&3&2&1&2&l三级荆棘宝石'
+          lore:
+          - '&e属性: &a原版荆棘 &6III'
+          glow: true
+      '4':
+        value: 4
+        socket-lore:
+        - '&3&2&1&2&l四级荆棘宝石 &7- &a原版荆棘 &6IV'
+        item:
+          material: INK_SACK
+          data: 2
+          name: '&3&2&1&2&l四级荆棘宝石'
+          lore:
+          - '&e属性: &a原版荆棘 &6IV'
+          - '&c合成需要宝石黏合剂'
+          glow: true
+      '5':
+        value: 5
+        socket-lore:
+        - '&3&2&1&2&l五级荆棘宝石 &7- &a原版荆棘 &6V'
+        item:
+          material: INK_SACK
+          data: 2
+          name: '&3&2&1&2&l五级荆棘宝石'
+          lore:
+          - '&e属性: &a原版荆棘 &6V'
           - '&c最高等级'
           glow: true

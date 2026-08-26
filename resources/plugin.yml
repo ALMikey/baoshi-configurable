@@ -1,6 +1,6 @@
 name: baoshi
 main: toin.cc.baoshi.ConfigurableBaoshi
-version: 2.4.0
+version: 2.5.0
 description: Configurable gem socketing plugin for Uranium 1.7.10
 author: ALMikey
 commands:
